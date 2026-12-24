@@ -34,12 +34,25 @@ export async function getSessionUser(): Promise<SafeUser | null> {
   return toSafe(user);
 }
 
+/**
+ * Whether to set the `Secure` flag on the session cookie.
+ * Default (unchanged): on when NODE_ENV=production. Override with the
+ * COOKIE_SECURE env var — "true"/"1" forces it on, "false"/"0" forces it off
+ * (e.g. COOKIE_SECURE=false to allow login over plain HTTP while testing).
+ */
+function cookieSecure(): boolean {
+  const v = process.env.COOKIE_SECURE?.toLowerCase();
+  if (v === "true" || v === "1") return true;
+  if (v === "false" || v === "0") return false;
+  return process.env.NODE_ENV === "production";
+}
+
 /** Issue a session cookie on the given response. */
 export function setSessionCookie(res: NextResponse, uid: string): void {
   res.cookies.set(SESSION_COOKIE, signSession(uid, SESSION_TTL), {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: cookieSecure(),
     path: "/",
     maxAge: SESSION_TTL,
   });
