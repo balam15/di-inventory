@@ -1,0 +1,137 @@
+// DI Inventory — PostgreSQL schema (Prisma).
+//
+// The four inventory datasets (server/license/ssl/proxy) mirror a flexible,
+// loosely-typed inventory snapshot, so each row keeps its full record in a
+// JSONB `data` column (exact same shape the frontend expects) plus a few
+// promoted columns we actually filter/sort/report on. Users, diagrams and
+// app config are fully typed.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Server {
+  id        String   @id
+  app       String?
+  host      String?
+  env       String?
+  platform  String?
+  status    String?
+  project   String?
+  source    String?
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([env])
+  @@index([app])
+  @@map("servers")
+}
+
+model License {
+  id        String   @id
+  app       String?
+  env       String?
+  status    String?
+  expiry    String?
+  project   String?
+  source    String?
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([env])
+  @@index([expiry])
+  @@map("licenses")
+}
+
+model Ssl {
+  id        String   @id
+  app       String?
+  env       String?
+  enabled   String?
+  expiry    String?
+  project   String?
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([env])
+  @@index([expiry])
+  @@map("ssl_certs")
+}
+
+model Proxy {
+  id        String   @id
+  name      String?
+  env       String?
+  app       String?
+  status    String?
+  project   String?
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([env])
+  @@map("proxies")
+}
+
+model User {
+  id           String    @id
+  username     String    @unique
+  name         String
+  email        String
+  role         String    @default("Viewer")
+  status       String    @default("Active")
+  source       String    @default("local") // local | ldap
+  passwordHash String? // null for LDAP-only accounts
+  lastLogin    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@map("users")
+}
+
+model Diagram {
+  id        String   @id
+  name      String
+  filename  String
+  app       String   @default("Unassigned")
+  project   String   @default("Unassigned")
+  platform  String   @default("")
+  env       String   @default("ALL")
+  objectKey String?
+  xml       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("diagrams")
+}
+
+// Tools Portal — a launcher of links to internal tools (Jenkins, OCP CaaS, …).
+// logo holds an uploaded image as a data URL (base64) or "" (fallback initials).
+model Tool {
+  id        String   @id
+  name      String
+  url       String
+  category  String   @default("")
+  logo      String   @default("")
+  sort      Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("tools")
+}
+
+model Config {
+  id        String   @id @default("singleton")
+  data      Json
+  updatedAt DateTime @updatedAt
+
+  @@map("config")
+}

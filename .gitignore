@@ -1,0 +1,13 @@
+/node_modules
+/.next
+/out
+/build
+*.tsbuildinfo
+next-env.d.ts
+.env
+.DS_Store
+npm-debug.log*
+services/*.env
+
+# real server inventory — bundled into the Docker image, NOT committed to git
+prisma/master-servers.json

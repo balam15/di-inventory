@@ -1,0 +1,21 @@
+{
+  "server": [
+    { "id": "srv-01", "project": "Platform", "app": "Web Portal", "host": "APP-WEB-01", "env": "DC", "platform": "Docker", "ip": "192.0.2.11", "cpu": "4", "memory": "16", "disk": "100", "os": "Example Linux 9 (64-bit)", "owner": "owner@example.com", "status": "Running" },
+    { "id": "srv-02", "project": "Platform", "app": "Web Portal", "host": "APP-WEB-02", "env": "DRC", "platform": "Docker", "ip": "192.0.2.12", "cpu": "4", "memory": "16", "disk": "100", "os": "Example Linux 9 (64-bit)", "owner": "owner@example.com", "status": "Running" },
+    { "id": "srv-03", "project": "Data", "app": "Analytics", "host": "APP-DB-01", "env": "DC", "platform": "VMware", "ip": "192.0.2.21", "cpu": "8", "memory": "32", "disk": "500", "os": "Example Linux 9 (64-bit)", "owner": "dba@example.com", "status": "Running" },
+    { "id": "srv-04", "project": "Data", "app": "Analytics", "host": "APP-DB-02", "env": "UAT", "platform": "VMware", "ip": "192.0.2.22", "cpu": "8", "memory": "32", "disk": "500", "os": "Example Linux 9 (64-bit)", "owner": "dba@example.com", "status": "Unverified" },
+    { "id": "srv-05", "project": "Integration", "app": "API Gateway", "host": "APP-API-01", "env": "DC", "platform": "Kubernetes", "ip": "192.0.2.31", "cpu": "6", "memory": "24", "disk": "200", "os": "Example Linux 9 (64-bit)", "owner": "api@example.com", "status": "Running" },
+    { "id": "srv-06", "project": "Integration", "app": "API Gateway", "host": "APP-API-02", "env": "DEV", "platform": "Kubernetes", "ip": "192.0.2.32", "cpu": "6", "memory": "24", "disk": "200", "os": "Example Linux 9 (64-bit)", "owner": "api@example.com", "status": "Inactive" }
+  ],
+  "license": [],
+  "ssl": [
+    { "id": "ssl-01", "project": "Platform", "app": "Web Portal", "env": "DC", "enabled": "Yes", "dns": "portal.example.com", "cn": "portal.example.com", "type": "Wildcard", "expiry": "2026-06-30", "pic": "secops@example.com", "cert": "Stored", "key": "Stored", "csr": "Stored" },
+    { "id": "ssl-02", "project": "Integration", "app": "API Gateway", "env": "DC", "enabled": "Yes", "dns": "api.example.com", "cn": "api.example.com", "type": "SAN", "expiry": "2026-03-15", "pic": "secops@example.com", "cert": "Stored", "key": "Not stored", "csr": "Stored" },
+    { "id": "ssl-03", "project": "Data", "app": "Analytics", "env": "UAT", "enabled": "No", "dns": "analytics.example.com", "cn": "analytics.example.com", "type": "Single", "expiry": "", "pic": "secops@example.com", "cert": "Unverified", "key": "Unverified", "csr": "Unverified" }
+  ],
+  "proxy": [
+    { "id": "pxy-01", "project": "Integration", "name": "Portal → API", "env": "DC", "app": "Web Portal", "source": "APP-WEB-01", "sourceIP": "192.0.2.11", "dest": "APP-API-01", "destIP": "192.0.2.31", "protocol": "HTTPS", "port": "443", "type": "Internal", "status": "Verified" },
+    { "id": "pxy-02", "project": "Data", "name": "API → DB", "env": "DC", "app": "API Gateway", "source": "APP-API-01", "sourceIP": "192.0.2.31", "dest": "APP-DB-01", "destIP": "192.0.2.21", "protocol": "TCP", "port": "5432", "type": "Internal", "status": "Verified" },
+    { "id": "pxy-03", "project": "Platform", "name": "Portal → DRC", "env": "DRC", "app": "Web Portal", "source": "APP-WEB-01", "sourceIP": "192.0.2.11", "dest": "APP-WEB-02", "destIP": "192.0.2.12", "protocol": "HTTPS", "port": "443", "type": "Replication", "status": "Unverified" }
+  ]
+}
