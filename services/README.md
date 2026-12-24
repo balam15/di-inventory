@@ -1,12 +1,12 @@
 # services/ — per-service scripts
 
-Each service is its own Docker container (no docker-compose). Config lives in
-`.env` files that are mounted into the containers with `--env-file`.
+Each service is its own Docker container (no docker-compose). Config is passed
+inline to `docker run` with `-e` flags.
 
-| Service    | Script        | Config          | Container      | Port |
-|------------|---------------|-----------------|----------------|------|
-| PostgreSQL | `postgres.sh` | `postgres.env`  | `di-postgres`  | 5433 |
-| App (Next) | `app.sh`      | `app.env`       | `di-inventory` | 3000 |
+| Service    | Script        | Container      | Port |
+|------------|---------------|----------------|------|
+| PostgreSQL | `postgres.sh` | `di-postgres`  | 5433 |
+| App (Next) | `app.sh`      | `di-inventory` | 3000 |
 
 ## Run
 
@@ -20,8 +20,10 @@ it again restarts that service cleanly. Postgres data is kept in the `di-pgdata`
 volume; the app creates the schema + admin on start (via its entrypoint).
 
 ## Config
-Edit the `.env` files to change credentials/URL. `app.env` holds `APP_SECRET`
-(session secret) and the `DATABASE_URL` that points at the `di-postgres`
-container on the `di-net` network — keep it local (it contains a secret).
+`postgres.sh` sets `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` with
+`-e` flags; edit the `DB_USER` / `DB_PASS` / `DB_NAME` variables at the top to
+change them. `app.sh` passes `DATABASE_URL` (pointing at the `di-postgres`
+container on the `di-net` network) and `APP_SECRET` the same way — keep those
+two in sync. `APP_SECRET` is read from `.env` and generated on first run.
 
 Stop a service with `docker stop di-postgres` / `docker stop di-inventory`.
